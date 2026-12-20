@@ -176,7 +176,7 @@
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "ekincare Partner";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSCameraUsageDescription = "ekincare Partner uses the camera to capture camp setup, hygiene and sample photos.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "ekincare Partner uses the camera to scan vial barcodes and take camp photos.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "ekincare Partner records your location at camp check-in and during the camp day.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ekincare Partner lets you attach existing photos such as Aadhaar or reports.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -207,7 +207,7 @@
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "ekincare Partner";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSCameraUsageDescription = "ekincare Partner uses the camera to capture camp setup, hygiene and sample photos.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "ekincare Partner uses the camera to scan vial barcodes and take camp photos.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "ekincare Partner records your location at camp check-in and during the camp day.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ekincare Partner lets you attach existing photos such as Aadhaar or reports.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
