@@ -23,6 +23,7 @@ private let webURL = AppConfig.webURL
 /// One WKWebView loading the OnsiteApt web app.
 /// - Camera / file upload: WKWebView handles <input type="file"> natively
 ///   (capture="environment" opens the camera; image+PDF shows Photo Library / Camera / Files).
+/// - Live scanning: the Onsite page can use the camera after the user grants iOS permission.
 /// - Location: navigator.geolocation is replaced by a shim answered from CoreLocation, so there
 ///   is one prompt (the app's), asked only when the page first needs a fix, and denials are exact.
 /// - Bridge (see OnsiteApt src/native.js): getPermissions() → status, openSettings(),
@@ -53,6 +54,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default() // persistent localStorage (X-AGENT-KEY login)
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = .audio
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
         config.applicationNameForUserAgent = "Mobile/15E148 OnsiteHealthCamp-iOS/\(version)"
 
@@ -467,6 +470,33 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     }
 
     // MARK: - WKUIDelegate
+
+    func webView(_ webView: WKWebView,
+                 requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo,
+                 type: WKMediaCaptureType,
+                 decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void) {
+        let port = origin.port == 0 ? 443 : origin.port
+        guard type == .camera, frame.isMainFrame,
+              origin.protocol == "https", origin.host == webURL.host, port == (webURL.port ?? 443) else {
+            decisionHandler(.deny)
+            return
+        }
+
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            decisionHandler(.grant)
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
+                DispatchQueue.main.async {
+                    decisionHandler(granted ? .grant : .deny)
+                    self?.notifyPermissions()
+                }
+            }
+        default:
+            decisionHandler(.deny)
+        }
+    }
 
     // target="_blank" / window.open: same-site loads here, others go to the system.
     func webView(_ webView: WKWebView,
